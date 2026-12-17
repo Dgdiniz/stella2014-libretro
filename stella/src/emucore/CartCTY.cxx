@@ -333,6 +333,11 @@ bool CartridgeCTY::load(Serializer& in)
    myRandomNumber = in.getInt();
    mySystemCycles = (int32_t)in.getInt();
    myFractionalClocks = in.getInt();
+   // Stella 3.9 kept this fraction of a music clock in units of 1e-8;
+   // here it is in units of 1/myDpcClockDen
+   if(in.stella39Layout())
+     myFractionalClocks = (uint32_t)
+         (((uint64_t)myFractionalClocks * myDpcClockDen) / 100000000u);
 
    return true;
 }

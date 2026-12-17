@@ -293,6 +293,31 @@ bool Sound::load(Serializer& in)
    if(in.getString() != name())
       return false;
 
+   // In Stella 3.9's layout this part is six register bytes and the cycle
+   // of the last register write, and the cartridge's state follows it,
+   // starting with the cartridge's name ("Cartridge...") as a string, so
+   // the name begins 14 bytes on. In this core's layout bytes 14 and 15
+   // are the upper half of channel 0's 9-bit polynomial position, written
+   // in 32 bits: they are always zero and can never begin a name.
+   if(in.hasBytesAhead(14, "Cartridge"))
+   {
+      in.setStella39Layout(true);
+
+      uint8_t registers[6];   // AUDC0, AUDC1, AUDF0, AUDF1, AUDV0, AUDV1
+      in.getByteArray(registers, 6);
+      myLastRegisterSetCycle = (int32_t) in.getInt();
+
+      // Only the registers were kept: the generator starts from the state
+      // a reset gives it and takes them as the writes that set them, so a
+      // load does not depend on what ran before it; no write is pending.
+      myTIASound.reset();
+      for(uint16_t i = 0; i < 6; ++i)
+         myTIASound.set(0x15 + i, registers[i]);
+      myRegWriteQueue.clear();
+
+      return true;
+   }
+
    if(!myTIASound.load(in))
       return false;
 

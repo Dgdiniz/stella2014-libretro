@@ -63,6 +63,8 @@ class Cartridge3E : public CartridgeEnhanced
   protected:
     bool checkSwitchBank(uint16_t address, uint8_t value);
 
+    void loadStella39Banks(Serializer& in);
+
   protected:
     // 2K ROM banks
     static const uint16_t BANK_SHIFT_3E = 11;

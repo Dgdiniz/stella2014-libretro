@@ -25,7 +25,8 @@
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 Serializer::Serializer(const string& filename, bool readonly)
   : myStream(NULL),
-    myUseFilestream(true)
+    myUseFilestream(true),
+    myStella39Layout(false)
 {
   if(readonly)
   {
@@ -70,7 +71,8 @@ Serializer::Serializer(const string& filename, bool readonly)
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 Serializer::Serializer(void)
   : myStream(NULL),
-    myUseFilestream(false)
+    myUseFilestream(false),
+    myStella39Layout(false)
 {
   myStream = new stringstream(ios::in | ios::out | ios::binary);
   
@@ -138,6 +140,27 @@ void Serializer::setPosition(uint32_t pos)
   myStream->clear();
   myStream->seekg((streampos)pos);
   myStream->seekp((streampos)pos);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool Serializer::hasBytesAhead(uint32_t offset, const string& bytes)
+{
+  // Measured first, so that a short stream answers false rather than
+  // reading past its end (which would throw)
+  streampos start = myStream->tellg();
+  myStream->seekg(0, ios_base::end);
+  streamoff left = myStream->tellg() - start;
+
+  bool found = false;
+  if(!bytes.empty() && (streamoff)offset + (streamoff)bytes.size() <= left)
+  {
+    string ahead(bytes.size(), '\0');
+    myStream->seekg(start + (streamoff)offset);
+    myStream->read(&ahead[0], bytes.size());
+    found = (ahead == bytes);
+  }
+  myStream->seekg(start);
+  return found;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

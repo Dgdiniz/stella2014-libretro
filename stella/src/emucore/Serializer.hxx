@@ -89,6 +89,28 @@ class Serializer
     void setPosition(uint32_t pos);
 
     /**
+      Answers whether the given bytes are in the stream at the given
+      distance ahead of the read location, which does not move.
+
+      @param offset  How far ahead of the read location the bytes start
+      @param bytes   The bytes to look for
+      @result  True if they are there; false if other bytes are, or if
+               the stream ends before them
+    */
+    bool hasBytesAhead(uint32_t offset, const string& bytes);
+
+    /**
+      Whether the state being read was written in Stella 3.9's layout,
+      which has the same header as this core's own: the sound kept as its
+      six registers, a bank-switched cartridge as the number of the bank in
+      use, and the fraction of a music clock of the DPC, DPC+ and CTY
+      cartridges in units of 1e-8. The sound is the first part where the
+      two differ, and its load() tells which it reads.
+    */
+    bool stella39Layout() const { return myStella39Layout; }
+    void setStella39Layout(bool layout) { myStella39Layout = layout; }
+
+    /**
       Reads a byte value (unsigned 8-bit) from the current input stream.
 
       @result The byte value which has been read from the stream.
@@ -223,6 +245,9 @@ class Serializer
     // The stream to send the serialized data to.
     iostream* myStream;
     bool myUseFilestream;
+
+    // Whether the state being read is in Stella 3.9's layout
+    bool myStella39Layout;
 
     enum {
       TruePattern  = 0xfe,

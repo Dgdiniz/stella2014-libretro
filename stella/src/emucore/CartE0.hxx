@@ -55,6 +55,8 @@ class CartridgeE0 : public CartridgeEnhanced
 
     uint16_t hotspot() const { return 0x1FE0; }
 
+    void loadStella39Banks(Serializer& in);
+
   private:
     // 1K ROM segments (four slices in the 4K space)
     static const uint16_t BANK_SHIFT_E0 = 10;

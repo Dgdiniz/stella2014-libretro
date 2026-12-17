@@ -105,3 +105,15 @@ bool Cartridge3E::poke(uint16_t address, uint8_t value)
 
   return CartridgeEnhanced::poke(pokeAddress, value);
 }
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void Cartridge3E::loadStella39Banks(Serializer& in)
+{
+  // Stella 3.9 numbered the 2K ROM banks from 0 and the 1K RAM banks from
+  // 256; here the RAM banks follow the ROM banks
+  uint16_t number = in.getShort();
+  if(number < 256)
+    bank(number % romBankCount(), 0);
+  else
+    bank(romBankCount() + (number - 256) % RAM_BANKS_3E, 0);
+}

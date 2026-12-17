@@ -79,3 +79,13 @@ bool CartridgeE0::checkSwitchBank(uint16_t address, uint8_t)
   }
   return false;
 }
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void CartridgeE0::loadStella39Banks(Serializer& in)
+{
+  // Stella 3.9 kept, for each of the four slices, the segment in it
+  uint16_t segment[4];
+  in.getShortArray(segment, 4);
+  for(uint16_t slice = 0; slice < 4; ++slice)
+    bank(segment[slice], slice);
+}

@@ -209,6 +209,14 @@ class CartridgeEnhanced : public Cartridge
     virtual uint16_t getStartBank() const { return 0; }
 
     /**
+      Read and install the banks of a state in Stella 3.9's layout, which
+      kept the number of the bank in the first segment as a short; the
+      cartridge's name is read before and its RAM after. A cartridge that
+      kept something else there reads it instead.
+    */
+    virtual void loadStella39Banks(Serializer& in);
+
+    /**
       True if the address currently maps into a RAM bank.
     */
     bool isRamBank(uint16_t address) const;

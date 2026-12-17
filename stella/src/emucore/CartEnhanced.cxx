@@ -393,6 +393,15 @@ bool CartridgeEnhanced::load(Serializer& in)
     if(in.getString() != name())
       return false;
 
+    if(in.stella39Layout())
+    {
+      // Stella 3.9's layout: the banks in use, then the RAM
+      loadStella39Banks(in);
+      if(myRamSize > 0)
+        in.getByteArray(myRAM, myRamSize);
+      return true;
+    }
+
     uint16_t segs = (uint16_t)in.getInt();
     for(uint16_t i = 0; i < segs && i < myBankSegs; ++i)
       myCurrentSegOffset[i] = in.getInt();
@@ -417,4 +426,10 @@ bool CartridgeEnhanced::load(Serializer& in)
   }
 
   return true;
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void CartridgeEnhanced::loadStella39Banks(Serializer& in)
+{
+  bank(in.getShort(), 0);
 }
